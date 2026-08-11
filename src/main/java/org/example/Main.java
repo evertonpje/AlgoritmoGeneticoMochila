@@ -12,7 +12,7 @@ public class Main {
         double taxaReproducao = 1.0;
         double taxaMutacao = 0.05;
         int tamanhoPopulacao = 10;
-        int numeroGeracoes = 5;
+        int numeroGeracoes = 3;
 
         // Cadastro de Objetos (ID, PESO, LUCRO)
         List<Objeto> objetos = new ArrayList<>();

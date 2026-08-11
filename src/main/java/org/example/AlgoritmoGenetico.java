@@ -31,16 +31,23 @@ public class AlgoritmoGenetico {
         avaliarEAtualizarProbabilidades(populacao);
         Collections.sort(populacao);
 
-        // Exibe a tabela da População Inicial (Geração 0)
-        imprimirTabelaGeracao(populacao, 0);
+        // Exibe a tabela da População Inicial (1ª Geração)
+        imprimirTabelaGeracao(populacao, 1);
 
-        for (int g = 1; g <= numGeracoes; g++) {
+        // Executa exatamente até completar o total de gerações configurado no Main (ex: 3)
+        for (int g = 2; g <= numGeracoes; g++) {
             List<Individuo> novaPopulacao = new ArrayList<>();
 
-            // Reprodução (Crossover)
+            // Processo de Reprodução (Crossover)
             while (novaPopulacao.size() < tamanhoPopulacao) {
-                Individuo pai1 = selecionarPorRoleta(populacao);
-                Individuo pai2 = selecionarPorRoleta(populacao);
+                Individuo pai1 = selecionarPorRoleta(populacao).clone();
+                Individuo pai2 = selecionarPorRoleta(populacao).clone();
+
+                int tentativas = 0;
+                while (pai1.getIdNome().equals(pai2.getIdNome()) && tentativas < 10) {
+                    pai2 = selecionarPorRoleta(populacao).clone();
+                    tentativas++;
+                }
 
                 Individuo filho1, filho2;
 
@@ -53,7 +60,7 @@ public class AlgoritmoGenetico {
                     filho2 = pai2.clone();
                 }
 
-                // Mutação
+                // Aplicação da Mutação
                 mutar(filho1);
                 mutar(filho2);
 
@@ -63,20 +70,29 @@ public class AlgoritmoGenetico {
                 }
             }
 
-            // Atualização dos nomes dos novos indivíduos
+            // Nomeia os novos indivíduos com o número da geração atual (g)
             for (int i = 0; i < novaPopulacao.size(); i++) {
                 novaPopulacao.get(i).setIdNome("X_" + (i + 1) + "," + g);
             }
 
-            // União da população atual com os filhos (Ajuste Populacional)
-            populacao.addAll(novaPopulacao);
+            avaliarEAtualizarProbabilidades(novaPopulacao);
+
+            // Ajuste Populacional: união de pais e filhos para seleção natural
+            List<Individuo> populacaoUnida = new ArrayList<>();
+            for (Individuo ind : populacao) {
+                populacaoUnida.add(ind.clone());
+            }
+            for (Individuo ind : novaPopulacao) {
+                populacaoUnida.add(ind.clone());
+            }
+
+            avaliarEAtualizarProbabilidades(populacaoUnida);
+            Collections.sort(populacaoUnida);
+
+            populacao = new ArrayList<>(populacaoUnida.subList(0, tamanhoPopulacao));
             avaliarEAtualizarProbabilidades(populacao);
 
-            // Ordena pelo melhor Fitness e seleciona os 'tamanhoPopulacao' melhores
-            Collections.sort(populacao);
-            populacao = new ArrayList<>(populacao.subList(0, tamanhoPopulacao));
-
-            // Imprime a tabela da geração atual
+            // Imprime a tabela da geração corrente (g)
             imprimirTabelaGeracao(populacao, g);
         }
 
@@ -88,7 +104,8 @@ public class AlgoritmoGenetico {
         for (int i = 0; i < tamanhoPopulacao; i++) {
             Individuo ind = new Individuo(objetos.size());
             ind.inicializarAleatorio();
-            ind.setIdNome("X_" + (i + 1) + ",0");
+            // Define o identificador inicial como Geração 1 (ex: X_1,1)
+            ind.setIdNome("X_" + (i + 1) + ",1");
             pop.add(ind);
         }
         return pop;
@@ -149,7 +166,6 @@ public class AlgoritmoGenetico {
         }
     }
 
-    // Exibe a tabela detalhada da geração
     private void imprimirTabelaGeracao(List<Individuo> pop, int geracao) {
         System.out.println("\n=========================================================================");
         System.out.println("                     TABELA DA " + geracao + "ª GERAÇÃO");
